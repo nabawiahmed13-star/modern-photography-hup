@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تتبع الطلب | دار التصوير الحديث</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#91002A',
+                        'primary-light': '#9A0A2D',
+                        ivory: '#F2F2F2',
+                        gold: '#D4AF37',
+                    },
+                    fontFamily: {
+                        tajawal: ['Tajawal', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { font-family: 'Tajawal', sans-serif; }
+        .hero-gradient {
+            background: linear-gradient(135deg, #91002A 0%, #9A0A2D 100%);
+        }
+        .timeline-line {
+            background: linear-gradient(to bottom, #91002A, #D4AF37);
+        }
+    </style>
+</head>
+<body class="bg-ivory min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <a href="index.html" class="flex items-center gap-3">
+                    <img src="assets/logo.png" alt="دار التصوير الحديث" class="h-12">
+                    <span class="text-primary font-bold text-xl hidden sm:block">دار التصوير الحديث</span>
+                </a>
+                <div class="flex items-center gap-6">
+                    <a href="index.html" class="text-gray-600 hover:text-primary transition">الرئيسية</a>
+                    <a href="services.html" class="text-gray-600 hover:text-primary transition">الخدمات</a>
+                    <a href="order.html" class="bg-primary text-white px-5 py-2 rounded-full hover:bg-primary-light transition font-medium">اطلب الآن</a>
+                    <a href="track.html" class="text-primary font-medium hover:text-primary-light transition">تتبع الطلب</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Track Section -->
+    <section class="py-12 px-4">
+        <div class="container mx-auto max-w-2xl">
+            <h1 class="text-3xl md:text-4xl font-bold text-center text-primary mb-8">تتبع طلبك</h1>
+            
+            <!-- Search Form -->
+            <div id="searchSection" class="bg-white rounded-2xl shadow-xl p-8 mb-8">
+                <div class="mb-6">
+                    <label class="block text-gray-700 font-medium mb-2">رقم الطلب</label>
+                    <input type="text" id="orderNumber" class="w-full border-2 border-gray-200 rounded-xl p-4 focus:border-primary focus:outline-none text-center text-xl font-bold" placeholder="مثال: DTM250613001">
+                </div>
+                <button onclick="searchOrder()" class="w-full bg-primary text-white py-4 rounded-xl font-bold text-lg hover:bg-primary-light transition">
+                    بحث
+                </button>
+                <div class="mt-6 pt-6 border-t">
+                    <p class="text-gray-500 text-center mb-3">للاستفسار عن طلبك:</p>
+                    <a href="https://wa.me/201009753705" target="_blank" class="block w-full bg-green-500 text-white py-3 rounded-xl font-bold text-center hover:bg-green-600 transition">
+                        📱 واتساب: 01009753705
+                    </a>
+                </div>
+            </div>
+
+            <!-- Order Details -->
+            <div id="orderDetails" class="hidden">
+                <!-- Order Header -->
+                <div class="bg-white rounded-2xl shadow-xl p-6 mb-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <p class="text-gray-500 text-sm">رقم الطلب</p>
+                            <div class="flex items-center gap-2">
+                                <p id="detailOrderNumber" class="text-2xl font-bold text-primary"></p>
+                                <button onclick="copyOrderNumber()" id="copyOrderBtn" class="bg-primary text-white px-3 py-1 rounded-lg text-sm hover:bg-primary-light transition flex items-center gap-1" title="نسخ رقم الطلب">
+                                    <span>📋</span>
+                                    <span id="copyBtnText">نسخ</span>
+                                </button>
+                            </div>
+                        </div>
+                        <span id="statusBadge" class="px-4 py-2 rounded-full text-sm font-bold"></span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 text-sm">
+                        <div>
+                            <p class="text-gray-500">الخدمة</p>
+                            <p id="detailService" class="font-medium"></p>
+                        </div>
+                        <div>
+                            <p class="text-gray-500">المقاس</p>
+                            <p id="detailSize" class="font-medium"></p>
+                        </div>
+                        <div>
+                            <p class="text-gray-500">الاسم</p>
+                            <p id="detailName" class="font-medium"></p>
+                        </div>
+                        <div>
+                            <p class="text-gray-500">الموبايل</p>
+                            <p id="detailPhone" class="font-medium" dir="ltr"></p>
+                        </div>
+                    </div>
+                    <div class="border-t mt-4 pt-4">
+                        <p class="text-gray-500 text-sm">الإجمالي</p>
+                        <p id="detailTotal" class="text-3xl font-bold text-primary"></p>
+                    </div>
+                </div>
+
+                <!-- Status Timeline -->
+                <div class="bg-white rounded-2xl shadow-xl p-6">
+                    <h3 class="text-xl font-bold text-primary mb-6">حالة الطلب</h3>
+                    <div class="relative pr-8">
+                        <!-- Timeline Line -->
+                        <div class="absolute right-3 top-0 bottom-0 w-1 timeline-line rounded"></div>
+                        
+                        <!-- Timeline Items -->
+                        <div id="timelineContainer" class="space-y-6">
+                            <!-- Will be filled by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                <div id="adminNotesSection" class="hidden bg-white rounded-2xl shadow-xl p-6 mt-6">
+                    <h3 class="text-xl font-bold text-primary mb-4">ملاحظات من الأدمن</h3>
+                    <p id="adminNotes" class="text-gray-600"></p>
+                </div>
+
+                <button onclick="resetSearch()" class="w-full mt-6 bg-gray-200 text-gray-700 py-3 rounded-xl font-medium hover:bg-gray-300 transition">
+                    البحث عن طلب آخر
+                </button>
+            </div>
+
+            <!-- Not Found -->
+            <div id="notFound" class="hidden bg-white rounded-2xl shadow-xl p-8 text-center">
+                <div class="text-6xl mb-4">🔍</div>
+                <h2 class="text-2xl font-bold text-gray-700 mb-2">لم يتم العثور على الطلب</h2>
+                <p class="text-gray-500 mb-6">تأكد من صحة رقم الطلب وحاول مرة أخرى</p>
+                <div class="flex flex-wrap justify-center gap-4 mb-4">
+                    <button onclick="resetSearch()" class="bg-primary text-white px-8 py-3 rounded-full hover:bg-primary-light transition">
+                        إعادة المحاولة
+                    </button>
+                </div>
+                <p class="text-gray-500 mb-2">أو تواصل معنا مباشرة:</p>
+                <a href="https://wa.me/201009753705" target="_blank" class="inline-block bg-green-500 text-white px-6 py-3 rounded-full hover:bg-green-600 transition">
+                    📱 واتساب: 01009753705
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-primary text-white py-8 px-4 mt-16">
+        <div class="container mx-auto text-center">
+            <p class="text-lg mb-4">دار التصوير الحديث - نحفظ لحظاتكم بأجمل صورة</p>
+            <p class="opacity-75">© 2025 جميع الحقوق محفوظة</p>
+        </div>
+    </footer>
+
+    <script src="js/protection.js"></script>
+    <script>
+        const serviceNames = {
+            'frames': 'البراويز والفوتوبلوكات',
+            'studio': 'حجز الصالة',
+            'session': 'جلسة تصوير',
+            'albums': 'ألبومات',
+            'printing': 'طباعة أونلاين',
+            'editing': 'تعديل صور'
+        };
+
+        const statusConfig = {
+            'pending': { label: 'في الانتظار', color: 'bg-yellow-100 text-yellow-800' },
+            'paid': { label: 'تم الدفع', color: 'bg-blue-100 text-blue-800' },
+            'processing': { label: 'قيد التجهيز', color: 'bg-purple-100 text-purple-800' },
+            'ready': { label: 'جاهز للتسليم', color: 'bg-green-100 text-green-800' },
+            'delivered': { label: 'تم التسليم', color: 'bg-gray-100 text-gray-800' }
+        };
+
+        const statusSteps = ['pending', 'paid', 'processing', 'ready', 'delivered'];
+
+        function searchOrder() {
+            const orderNum = document.getElementById('orderNumber').value.trim();
+            if (!orderNum) {
+                alert('الرجاء إدخال رقم الطلب');
+                return;
+            }
+
+            const orders = JSON.parse(localStorage.getItem('darAlTasweerOrders') || '[]');
+            const order = orders.find(o => o.orderNumber === orderNum);
+
+            if (order) {
+                displayOrder(order);
+            } else {
+                document.getElementById('searchSection').classList.add('hidden');
+                document.getElementById('notFound').classList.remove('hidden');
+            }
+        }
+
+        function displayOrder(order) {
+            document.getElementById('searchSection').classList.add('hidden');
+            document.getElementById('orderDetails').classList.remove('hidden');
+
+            document.getElementById('detailOrderNumber').textContent = order.orderNumber;
+            document.getElementById('detailService').textContent = serviceNames[order.service] || order.service;
+            
+            let sizeText = order.size;
+            if (order.service === 'session') sizeText = order.quantity + ' ساعة';
+            if (order.service === 'printing') sizeText = order.size + ' كارت';
+            document.getElementById('detailSize').textContent = sizeText;
+            
+            document.getElementById('detailName').textContent = order.customerName;
+            document.getElementById('detailPhone').textContent = order.customerPhone;
+            document.getElementById('detailTotal').textContent = order.price + ' ج.م';
+
+            // Status badge
+            const statusBadge = document.getElementById('statusBadge');
+            const config = statusConfig[order.status] || statusConfig['pending'];
+            statusBadge.className = 'px-4 py-2 rounded-full text-sm font-bold ' + config.color;
+            statusBadge.textContent = config.label;
+
+            // Timeline
+            const currentIndex = statusSteps.indexOf(order.status);
+            const timelineContainer = document.getElementById('timelineContainer');
+            timelineContainer.innerHTML = '';
+
+            statusSteps.forEach((status, index) => {
+                const isCompleted = index <= currentIndex;
+                const isCurrent = index === currentIndex;
+                
+                const stepNames = {
+                    'pending': 'تم استلام الطلب',
+                    'paid': 'تم تأكيد الدفع',
+                    'processing': 'قيد التجهيز',
+                    'ready': 'جاهز للتسليم',
+                    'delivered': 'تم التسليم'
+                };
+
+                const timelineItem = document.createElement('div');
+                timelineItem.className = 'relative';
+                timelineItem.innerHTML = `
+                    <div class="absolute right-[-28px] w-6 h-6 rounded-full ${isCompleted ? 'bg-primary' : 'bg-gray-300'} ${isCurrent ? 'ring-4 ring-primary ring-opacity-50' : ''}"></div>
+                    <div class="${isCompleted ? '' : 'opacity-50'}">
+                        <p class="font-medium ${isCurrent ? 'text-primary' : 'text-gray-700'}">${stepNames[status]}</p>
+                        ${isCurrent && order.updatedAt ? `<p class="text-sm text-gray-500">${new Date(order.updatedAt).toLocaleString('ar-EG')}</p>` : ''}
+                    </div>
+                `;
+                timelineContainer.appendChild(timelineItem);
+            });
+
+            // Admin notes
+            if (order.adminNotes) {
+                document.getElementById('adminNotesSection').classList.remove('hidden');
+                document.getElementById('adminNotes').textContent = order.adminNotes;
+            }
+        }
+
+        function copyOrderNumber() {
+            const orderNum = document.getElementById('detailOrderNumber').textContent;
+            if (!orderNum) return;
+            
+            // Try modern clipboard API first
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(orderNum).then(() => {
+                    showCopyFeedback();
+                }).catch(() => fallbackCopy(orderNum));
+            } else {
+                fallbackCopy(orderNum);
+            }
+        }
+
+        function fallbackCopy(text) {
+            // Fallback for older browsers
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showCopyFeedback();
+            } catch (e) {
+                showToast('❌ فشل النسخ', 'red');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function showCopyFeedback() {
+            const btn = document.getElementById('copyOrderBtn');
+            const text = document.getElementById('copyBtnText');
+            const originalText = text.textContent;
+            const originalClass = btn.className;
+            
+            btn.className = 'bg-green-500 text-white px-3 py-1 rounded-lg text-sm transition flex items-center gap-1';
+            text.textContent = 'تم!';
+            
+            setTimeout(() => {
+                btn.className = originalClass;
+                text.textContent = originalText;
+            }, 2000);
+        }
+
+        function showToast(message, color = 'green') {
+            const toast = document.createElement('div');
+            toast.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:' + (color === 'red' ? '#ef4444' : '#10b981') + ';color:white;padding:12px 24px;border-radius:30px;box-shadow:0 4px 12px rgba(0,0,0,0.3);z-index:99999;font-family:Tajawal,sans-serif;font-weight:bold;';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2000);
+        }
+
+        function resetSearch() {
+            document.getElementById('searchSection').classList.remove('hidden');
+            document.getElementById('orderDetails').classList.add('hidden');
+            document.getElementById('notFound').classList.add('hidden');
+            document.getElementById('orderNumber').value = '';
+        }
+    </script>
+</body>
+</html>

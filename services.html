@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خدماتنا وأسعارنا | Modern Photography Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: 'var(--primary-color, #91002A)',
+                        'primary-light': '#9A0A2D',
+                        ivory: '#F2F2F2',
+                        gold: '#D4AF37',
+                    },
+                    fontFamily: {
+                        tajawal: ['Tajawal', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { font-family: 'Tajawal', sans-serif; }
+        :root { --primary-color: #91002A; }
+        .hero-gradient {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #9A0A2D 100%);
+        }
+        .price-card {
+            transition: all 0.3s ease;
+        }
+        .price-card:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body class="bg-ivory min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <a href="index.html" class="flex items-center gap-3">
+                    <img id="navLogo" src="assets/logo.png" alt="Modern Photography Hub" class="h-12 rounded-lg shadow-md border border-gray-200">
+                    <span id="navStudioName" class="text-primary font-bold text-xl hidden sm:block">Modern Photography Hub</span>
+                </a>
+                <div class="flex items-center gap-6">
+                    <a href="index.html" class="text-gray-600 hover:text-primary transition">الرئيسية</a>
+                    <a href="services.html" class="text-primary font-medium hover:text-primary-light transition">الخدمات</a>
+                    <a href="order.html" class="bg-primary text-white px-5 py-2 rounded-full hover:bg-primary-light transition font-medium">اطلب الآن</a>
+                    <a href="track.html" class="text-gray-600 hover:text-primary transition">تتبع الطلب</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="hero-gradient text-white py-12 px-4">
+        <div class="container mx-auto text-center">
+            <h1 class="text-4xl md:text-5xl font-bold mb-4">خدماتنا وأسعارنا</h1>
+            <p class="text-xl opacity-90">نقدم لكم أفضل الخدمات بأسعار تنافسية</p>
+        </div>
+    </section>
+
+    <!-- Dynamic Services Section -->
+    <section class="py-16 px-4">
+        <div class="container mx-auto">
+            <div id="framesSection" class="mb-12">
+                <!-- Frames Section - Will be filled dynamically -->
+            </div>
+            
+            <div id="photoblocksSection" class="mb-12">
+                <!-- Photoblocks Section - Will be filled dynamically -->
+            </div>
+            
+            <div id="otherServicesSection" class="mb-12">
+                <!-- Other Services - Will be filled dynamically -->
+            </div>
+            
+            <!-- CTA -->
+            <div class="hero-gradient rounded-2xl p-8 text-center text-white mt-12">
+                <h2 class="text-3xl font-bold mb-4">هل تريد طلب خدمة؟</h2>
+                <p class="text-xl mb-6 opacity-90">اختر الخدمة المناسبة لك وابدأ الآن</p>
+                <div class="flex flex-wrap justify-center gap-4">
+                    <a href="order.html" class="inline-block bg-white text-primary px-10 py-4 rounded-full font-bold text-xl hover:bg-ivory transition">
+                        اطلب الآن
+                    </a>
+                    <a id="whatsappBtn" href="https://wa.me/201009753705" target="_blank" class="inline-block bg-green-500 px-10 py-4 rounded-full font-bold text-xl hover:bg-green-600 transition">
+                        📱 واتساب
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-primary text-white py-8 px-4 mt-8">
+        <div class="container mx-auto text-center">
+            <p class="text-lg mb-4">Modern Photography Hub - نحفظ لحظاتكم بأجمل صورة</p>
+            <p class="opacity-75">© 2025 جميع الحقوق محفوظة</p>
+        </div>
+    </footer>
+
+    <script src="js/config.js"></script>
+    <script src="js/protection.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Force reload config from localStorage
+            const config = loadSiteConfig();
+            window.siteConfig = config;
+            
+            // Apply dynamic settings
+            document.getElementById('navStudioName').textContent = config.studioName;
+            document.title = config.studioName + ' | خدماتنا وأسعارنا';
+            document.documentElement.style.setProperty('--primary-color', config.primaryColor || '#91002A');
+            
+            // Render FRAMES section
+            const framesSection = document.getElementById('framesSection');
+            const framesService = config.services.frames;
+            if (framesService && framesService.enabled) {
+                framesSection.innerHTML = `
+                    <div class="bg-white rounded-2xl shadow-lg p-8">
+                        <h2 class="text-3xl font-bold text-primary mb-6 flex items-center gap-3">
+                            <span class="text-4xl">🖼️</span>
+                            ${framesService.name}
+                        </h2>
+                        ${framesService.description ? `<p class="text-gray-600 mb-6">${framesService.description}</p>` : ''}
+                        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+                            ${framesService.sizes.map(size => `
+                                <div class="price-card bg-ivory rounded-xl p-4 text-center border-2 border-transparent hover:border-primary">
+                                    <p class="text-gray-600 mb-1">${size.name}</p>
+                                    <p class="text-2xl font-bold text-primary">${size.price} ج.م</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else {
+                framesSection.innerHTML = '';
+            }
+            
+            // Render PHOTOBLOCKS section
+            const photoblocksSection = document.getElementById('photoblocksSection');
+            const photoblocksService = config.services.photoblocks;
+            if (photoblocksService && photoblocksService.enabled) {
+                photoblocksSection.innerHTML = `
+                    <div class="bg-white rounded-2xl shadow-lg p-8">
+                        <h2 class="text-3xl font-bold text-primary mb-6 flex items-center gap-3">
+                            <span class="text-4xl">🎞️</span>
+                            ${photoblocksService.name}
+                        </h2>
+                        ${photoblocksService.description ? `<p class="text-gray-600 mb-6">${photoblocksService.description}</p>` : ''}
+                        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                            ${photoblocksService.sizes.map(size => `
+                                <div class="price-card bg-ivory rounded-xl p-4 text-center border-2 border-transparent hover:border-primary">
+                                    <p class="text-gray-600 mb-1">${size.name}</p>
+                                    <p class="text-2xl font-bold text-primary">${size.price} ج.م</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else {
+                photoblocksSection.innerHTML = '';
+            }
+            
+            // Render OTHER SERVICES
+            const otherServicesSection = document.getElementById('otherServicesSection');
+            // Include default services + any custom services added by admin
+            const defaultOtherKeys = ['studio', 'session', 'albums', 'printing', 'editing'];
+            const customKeys = Object.keys(config.services || {}).filter(k => !defaultOtherKeys.includes(k) && k !== 'frames' && k !== 'photoblocks');
+            const otherKeys = [...defaultOtherKeys, ...customKeys];
+            let otherHTML = '';
+            
+            otherKeys.forEach(key => {
+                const service = config.services[key];
+                if (!service || !service.enabled) return;
+                
+                if (service.sizes && service.sizes.length > 0) {
+                    // Albums with sizes
+                    otherHTML += `
+                        <div class="bg-white rounded-2xl shadow-lg p-8 mb-8">
+                            <h2 class="text-3xl font-bold text-primary mb-6 flex items-center gap-3">
+                                <span class="text-4xl">${service.icon}</span>
+                                ${service.name}
+                            </h2>
+                            ${service.description ? `<p class="text-gray-600 mb-6">${service.description}</p>` : ''}
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                ${service.sizes.map(size => `
+                                    <div class="price-card bg-ivory rounded-xl p-4 text-center border-2 border-transparent hover:border-primary">
+                                        <p class="text-gray-600 mb-1">${size.name}</p>
+                                        <p class="text-2xl font-bold text-primary">${size.price} ج.م</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                } else if (service.pricePerHour) {
+                    // Session
+                    otherHTML += `
+                        <div class="bg-white rounded-2xl shadow-lg p-8 mb-8">
+                            <h2 class="text-3xl font-bold text-primary mb-6 flex items-center gap-3">
+                                <span class="text-4xl">${service.icon}</span>
+                                ${service.name}
+                            </h2>
+                            <div class="price-card bg-ivory rounded-xl p-6 text-center inline-block">
+                                <p class="text-gray-600 mb-2">الساعة</p>
+                                <p class="text-lg text-gray-500 mb-2">${service.description || ''}</p>
+                                <p class="text-3xl font-bold text-primary">${service.pricePerHour} ج.م</p>
+                            </div>
+                        </div>
+                    `;
+                } else if (service.price) {
+                    // Studio
+                    otherHTML += `
+                        <div class="bg-white rounded-2xl shadow-lg p-8 mb-8">
+                            <h2 class="text-3xl font-bold text-primary mb-6 flex items-center gap-3">
+                                <span class="text-4xl">${service.icon}</span>
+                                ${service.name}
+                            </h2>
+                            <div class="price-card bg-ivory rounded-xl p-6 text-center inline-block">
+                                <p class="text-gray-600 mb-2">${service.description || service.name}</p>
+                                <p class="text-3xl font-bold text-primary">${service.price} ج.م</p>
+                            </div>
+                        </div>
+                    `;
+                } else if (service.tiers) {
+                    // Printing with tiers
+                    otherHTML += `
+                        <div class="bg-white rounded-2xl shadow-lg p-8 mb-8">
+                            <h2 class="text-3xl font-bold text-primary mb-6 flex items-center gap-3">
+                                <span class="text-4xl">${service.icon}</span>
+                                ${service.name}
+                            </h2>
+                            <p class="text-gray-600 mb-6">${service.description || ''}</p>
+                            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+                                ${service.tiers.map(tier => {
+                                    const total = tier.min * tier.pricePerCard;
+                                    const label = tier.min === 10 ? '10 كروت' : 
+                                                  tier.min === 100 ? '100+ كارت' :
+                                                  `${tier.min}-${tier.max} كارت`;
+                                    return `
+                                        <div class="price-card bg-ivory rounded-xl p-4 text-center border-2 border-transparent hover:border-primary">
+                                            <p class="text-gray-600 mb-1">${label}</p>
+                                            <p class="text-lg font-bold text-primary">${total} ج.م</p>
+                                            <p class="text-xs text-gray-500">${tier.pricePerCard} ج/الواحد</p>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    // Editing or other
+                    otherHTML += `
+                        <div class="bg-white rounded-2xl shadow-lg p-8 mb-8">
+                            <h2 class="text-3xl font-bold text-primary mb-6 flex items-center gap-3">
+                                <span class="text-4xl">${service.icon}</span>
+                                ${service.name}
+                            </h2>
+                            <div class="price-card bg-ivory rounded-xl p-6 text-center inline-block">
+                                <p class="text-gray-600 mb-2">${service.description || 'تواصل لمعرفة السعر'}</p>
+                                <a href="order.html?service=${key}" class="inline-block bg-primary text-white px-6 py-2 rounded-full hover:bg-primary-light transition mt-4">
+                                    اطلب الآن
+                                </a>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            
+            otherServicesSection.innerHTML = otherHTML;
+        });
+    </script>
+</body>
+</html>

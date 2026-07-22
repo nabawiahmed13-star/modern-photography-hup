@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اطلب الآن | Modern Photography Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: 'var(--primary-color, #91002A)',
+                        'primary-light': '#9A0A2D',
+                        ivory: '#F2F2F2',
+                        gold: '#D4AF37',
+                    },
+                    fontFamily: {
+                        tajawal: ['Tajawal', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { font-family: 'Tajawal', sans-serif; }
+        :root { --primary-color: #91002A; }
+        .hero-gradient {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #9A0A2D 100%);
+        }
+    </style>
+</head>
+<body class="bg-ivory min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <a href="index.html" class="flex items-center gap-3">
+                    <img src="assets/logo.png" alt="Modern Photography Hub" class="h-12 rounded-lg shadow-md border border-gray-200">
+                    <span id="navStudioName" class="text-primary font-bold text-xl hidden sm:block">Modern Photography Hub</span>
+                </a>
+                <div class="flex items-center gap-6">
+                    <a href="index.html" class="text-gray-600 hover:text-primary transition">الرئيسية</a>
+                    <a href="services.html" class="text-gray-600 hover:text-primary transition">الخدمات</a>
+                    <a href="order.html" class="bg-primary text-white px-5 py-2 rounded-full hover:bg-primary-light transition font-medium">اطلب الآن</a>
+                    <a href="track.html" class="text-gray-600 hover:text-primary transition">تتبع الطلب</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Order Form -->
+    <section class="py-12 px-4">
+        <div class="container mx-auto max-w-4xl">
+            <h1 class="text-3xl md:text-4xl font-bold text-center text-primary mb-8">اطلب خدمتك</h1>
+            
+            <form id="orderForm" class="bg-white rounded-2xl shadow-xl p-8" novalidate>
+                <!-- Step 1: Service Selection -->
+                <div id="step1" class="step">
+                    <h2 class="text-2xl font-bold text-primary mb-6">اختر الخدمة</h2>
+                    <div id="serviceOptions" class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-8">
+                        <!-- Will be filled dynamically -->
+                    </div>
+                </div>
+
+                <!-- Step 2: Size/Options Selection -->
+                <div id="step2" class="step hidden">
+                    <h2 class="text-2xl font-bold text-primary mb-6">اختر المقاس والكمية</h2>
+                    <div id="sizeOptions" class="options-section">
+                        <!-- Will be filled dynamically -->
+                    </div>
+                </div>
+
+                <!-- Step 3: Customer Info -->
+                <div id="step3" class="step hidden">
+                    <h2 class="text-2xl font-bold text-primary mb-6">بياناتك</h2>
+                    <div class="space-y-4 mb-6">
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">الاسم الكامل *</label>
+                            <input type="text" id="customerName" class="w-full border-2 border-gray-200 rounded-xl p-4 focus:border-primary focus:outline-none" placeholder="مثال: أحمد محمد">
+                            <p id="nameError" class="text-red-500 text-sm mt-1 hidden"></p>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">رقم الموبايل *</label>
+                            <input type="tel" id="customerPhone" class="w-full border-2 border-gray-200 rounded-xl p-4 focus:border-primary focus:outline-none" placeholder="01xxxxxxxxx" dir="ltr">
+                            <p id="phoneError" class="text-red-500 text-sm mt-1 hidden"></p>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">العنوان للتوصيل *</label>
+                            <textarea id="customerAddress" rows="2" class="w-full border-2 border-gray-200 rounded-xl p-4 focus:border-primary focus:outline-none" placeholder="مثال: شارع الملك فهد، المعادي، القاهرة"></textarea>
+                            <p id="addressError" class="text-red-500 text-sm mt-1 hidden"></p>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">ملاحظات إضافية</label>
+                            <textarea id="customerNotes" rows="2" class="w-full border-2 border-gray-200 rounded-xl p-4 focus:border-primary focus:outline-none" placeholder="أي ملاحظات خاصة بالطلب"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4: Confirmation -->
+                <div id="step4" class="step hidden">
+                    <h2 class="text-2xl font-bold text-primary mb-6">تأكيد الطلب</h2>
+                    <div class="bg-ivory rounded-xl p-6 mb-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">ملخص الطلب</h3>
+                        <div class="space-y-2 text-gray-600">
+                            <p>الخدمة: <span id="summaryService" class="font-medium text-gray-800"></span></p>
+                            <p>المقاس: <span id="summarySize" class="font-medium text-gray-800"></span></p>
+                            <p>الاسم: <span id="summaryName" class="font-medium text-gray-800"></span></p>
+                            <p>الموبايل: <span id="summaryPhone" class="font-medium text-gray-800" dir="ltr"></span></p>
+                            <p id="summaryAddressRow">العنوان: <span id="summaryAddress" class="font-medium text-gray-800"></span></p>
+                        </div>
+                        <div class="border-t-2 border-gray-300 mt-4 pt-4">
+                            <p class="text-2xl font-bold text-primary">الإجمالي: <span id="summaryTotal">0</span> ج.م</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-green-50 border-2 border-green-500 rounded-xl p-6 mb-6">
+                        <h3 class="text-lg font-bold text-green-700 mb-4">✅ تم تأكيد البيانات</h3>
+                        <p class="text-green-600 mb-2">سيتم التواصل معك عبر الواتساب لتأكيد الطلب</p>
+                    </div>
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div class="flex justify-between mt-8">
+                    <button type="button" id="prevBtn" class="bg-gray-200 text-gray-700 px-8 py-3 rounded-full font-bold hover:bg-gray-300 transition hidden">
+                        السابق
+                    </button>
+                    <button type="button" id="nextBtn" class="bg-primary text-white px-8 py-3 rounded-full font-bold hover:bg-primary-light transition mr-auto">
+                        التالي
+                    </button>
+                    <button type="submit" id="submitBtn" class="bg-green-500 text-white px-8 py-3 rounded-full font-bold hover:bg-green-600 transition hidden">
+                        ✅ تأكيد الطلب
+                    </button>
+                </div>
+            </form>
+
+            <!-- Success Message -->
+            <div id="successMessage" class="hidden bg-white rounded-2xl shadow-xl p-8 text-center">
+                <div class="text-6xl mb-4">✅</div>
+                <h2 class="text-2xl font-bold text-primary mb-4">تم استلام طلبك بنجاح!</h2>
+                
+                <div class="bg-primary/10 border-2 border-primary rounded-xl p-6 mb-6">
+                    <p class="text-gray-600 mb-2">رقم الطلب الخاص بك:</p>
+                    <div class="flex items-center justify-center gap-2 flex-wrap">
+                        <p id="orderNumber" class="text-3xl font-bold text-primary tracking-wider"></p>
+                        <button onclick="copyOrderNumber()" id="copyOrderBtn" class="bg-primary text-white px-4 py-2 rounded-lg text-sm hover:bg-primary-light transition flex items-center gap-1">
+                            <span>📋</span>
+                            <span id="copyBtnText">نسخ</span>
+                        </button>
+                    </div>
+                    <p class="text-sm text-gray-500 mt-2">احفظ هذا الرقم لتتبع طلبك</p>
+                </div>
+                
+                <div class="bg-green-50 rounded-xl p-6 mb-6">
+                    <p class="text-green-700 font-bold mb-4">🎉 شكراً لطلبك!</p>
+                    <p class="text-gray-600 mb-4">تم إرسال تفاصيل طلبك على واتساب</p>
+                    <a id="successWhatsappLink" href="#" target="_blank" class="inline-block bg-green-500 text-white px-8 py-4 rounded-full font-bold text-lg hover:bg-green-600 transition">
+                        📱 عرض رسالة الواتساب
+                    </a>
+                </div>
+                <div class="flex justify-center gap-4">
+                    <a href="track.html" class="bg-primary text-white px-6 py-2 rounded-full hover:bg-primary-light transition">
+                        تتبع طلبك
+                    </a>
+                    <a href="index.html" class="bg-gray-200 text-gray-700 px-6 py-2 rounded-full hover:bg-gray-300 transition">
+                        الصفحة الرئيسية
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-primary text-white py-8 px-4 mt-16">
+        <div class="container mx-auto text-center">
+            <p class="text-lg mb-4">Modern Photography Hub - نحفظ لحظاتكم بأجمل صورة</p>
+            <p class="opacity-75">© 2025 جميع الحقوق محفوظة</p>
+        </div>
+    </footer>
+
+    <script src="js/config.js"></script>
+    <script src="js/protection.js"></script>
+    <script>
+        // Order management system
+        const WHATSAPP_NUMBER = window.siteConfig?.whatsappNumber || '201009753705';
+        const WHATSAPP_API = 'https://wa.me';
+
+        // Order state
+        let currentStep = 1;
+        let orderData = {
+            service: null,
+            size: null,
+            quantity: 1,
+            price: 0,
+            customerName: '',
+            customerPhone: '',
+            customerAddress: '',
+            customerNotes: '',
+            status: 'pending',
+            orderNumber: null,
+            createdAt: null
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeForm();
+            loadDynamicServices();
+            checkUrlParams();
+            document.documentElement.style.setProperty('--primary-color', (window.siteConfig?.primaryColor) || '#91002A');
+        });
+
+        function loadDynamicServices() {
+            const config = window.siteConfig || loadSiteConfig();
+            const serviceOptions = document.getElementById('serviceOptions');
+            
+            const enabledServices = Object.entries(config.services || {})
+                .filter(([key, service]) => service.enabled);
+            
+            serviceOptions.innerHTML = enabledServices.map(([key, service]) => `
+                <label class="service-option cursor-pointer">
+                    <input type="radio" name="service" value="${key}" class="hidden peer">
+                    <div class="border-2 border-gray-200 rounded-xl p-4 text-center peer-checked:border-primary peer-checked:bg-ivory transition">
+                        <div class="text-4xl mb-2">${service.icon}</div>
+                        <p class="font-medium">${service.name}</p>
+                        ${service.description ? `<p class="text-xs text-gray-500">${service.description}</p>` : ''}
+                    </div>
+                </label>
+            `).join('');
+
+            // Add event listeners
+            document.querySelectorAll('input[name="service"]').forEach(radio => {
+                radio.addEventListener('change', handleServiceChange);
+            });
+        }
+
+        function initializeForm() {
+            const nextBtn = document.getElementById('nextBtn');
+            const prevBtn = document.getElementById('prevBtn');
+            const submitBtn = document.getElementById('submitBtn');
+            const orderForm = document.getElementById('orderForm');
+
+            nextBtn.addEventListener('click', handleNext);
+            prevBtn.addEventListener('click', handlePrev);
+            orderForm.addEventListener('submit', handleSubmit);
+
+            // Session hours counter
+            const decreaseHours = document.getElementById('decreaseHours');
+            const increaseHours = document.getElementById('increaseHours');
+            if (decreaseHours && increaseHours) {
+                decreaseHours.addEventListener('click', () => updateSessionHours(-1));
+                increaseHours.addEventListener('click', () => updateSessionHours(1));
+            }
+
+            // Card count for printing
+            const cardCount = document.getElementById('cardCount');
+            if (cardCount) {
+                cardCount.addEventListener('input', updatePrintingPrice);
+            }
+        }
+
+        function checkUrlParams() {
+            const params = new URLSearchParams(window.location.search);
+            const service = params.get('service');
+            if (service) {
+                const radio = document.querySelector(`input[name="service"][value="${service}"]`);
+                if (radio) {
+                    radio.checked = true;
+                    handleServiceChange({ target: radio });
+                }
+            }
+        }
+
+        function handleServiceChange(e) {
+            const config = window.siteConfig || loadSiteConfig();
+            orderData.service = e.target.value;
+            const service = config.services[orderData.service];
+            
+            showStep(2);
+            
+            // Build size options dynamically
+            const sizeOptions = document.getElementById('sizeOptions');
+            
+            if (service.sizes && service.sizes.length > 0) {
+                // Service with sizes (frames, photoblocks, albums)
+                let html = `<div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">`;
+                service.sizes.forEach(size => {
+                    html += `
+                        <label class="cursor-pointer">
+                            <input type="radio" name="size" value="${size.name}" data-price="${size.price}" class="hidden peer">
+                            <div class="border-2 border-gray-200 rounded-xl p-4 text-center peer-checked:border-primary peer-checked:bg-ivory transition">
+                                <p class="font-medium">${size.name}</p>
+                                <p class="text-primary font-bold">${size.price} ج.م</p>
+                            </div>
+                        </label>
+                    `;
+                });
+                html += '</div>';
+                sizeOptions.innerHTML = html;
+                
+                // Add listeners
+                document.querySelectorAll('input[name="size"]').forEach(radio => {
+                    radio.addEventListener('change', handleSizeChange);
+                });
+                
+            } else if (service.price) {
+                // Fixed price service (studio)
+                sizeOptions.innerHTML = `
+                    <div class="bg-ivory rounded-xl p-6 text-center mb-6">
+                        <p class="text-lg text-gray-600 mb-2">${service.description || service.name}</p>
+                        <p class="text-3xl font-bold text-primary">${service.price} ج.م</p>
+                        <input type="hidden" name="size" value="${service.name}" data-price="${service.price}">
+                    </div>
+                `;
+                orderData.size = service.name;
+                orderData.price = service.price;
+            } else if (service.pricePerHour) {
+                // Session with hourly rate
+                sizeOptions.innerHTML = `
+                    <div class="bg-ivory rounded-xl p-6 mb-6">
+                        <p class="text-lg text-gray-600 mb-4">${service.description || 'جلسة التصوير بالساعة'}</p>
+                        <div class="flex items-center justify-center gap-4">
+                            <button type="button" id="decreaseHours" class="bg-primary text-white w-12 h-12 rounded-full text-2xl font-bold hover:bg-primary-light">-</button>
+                            <span id="hoursDisplay" class="text-3xl font-bold text-primary w-16 text-center">1</span>
+                            <button type="button" id="increaseHours" class="bg-primary text-white w-12 h-12 rounded-full text-2xl font-bold hover:bg-primary-light">+</button>
+                        </div>
+                        <p class="text-center mt-4 text-gray-600">${service.pricePerHour} ج.م لكل ساعة</p>
+                        <input type="hidden" name="size" value="1h" data-price="${service.pricePerHour}" id="sessionHours">
+                    </div>
+                `;
+                
+                document.getElementById('decreaseHours').addEventListener('click', () => updateSessionHours(-1));
+                document.getElementById('increaseHours').addEventListener('click', () => updateSessionHours(1));
+                
+                orderData.quantity = 1;
+                orderData.price = service.pricePerHour;
+            } else if (service.tiers) {
+                // Printing with tiers
+                sizeOptions.innerHTML = `
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-medium mb-2">عدد الكروت</label>
+                        <input type="number" id="cardCount" min="30" value="30" class="w-full border-2 border-gray-200 rounded-xl p-4 focus:border-primary focus:outline-none">
+                        <p class="text-sm text-gray-500 mt-2">الحد الأدنى 30 كارت</p>
+                    </div>
+                    <div id="printingPriceDisplay" class="bg-ivory rounded-xl p-6 text-center">
+                        <p class="text-gray-600">السعر للـ <span id="cardCountDisplay">30</span> كارت</p>
+                        <p class="text-3xl font-bold text-primary"><span id="printingTotal">180</span> ج.م</p>
+                        <p class="text-sm text-gray-500">(<span id="pricePerCard">6</span> ج.م للواحد)</p>
+                    </div>
+                    <input type="hidden" name="size" value="30" data-price="180" id="printingSize">
+                `;
+                
+                document.getElementById('cardCount').addEventListener('input', updatePrintingPrice);
+                orderData.size = '30';
+                orderData.price = 180;
+            } else {
+                // Custom service (editing)
+                sizeOptions.innerHTML = `
+                    <div class="bg-ivory rounded-xl p-6 text-center mb-6">
+                        <div class="text-4xl mb-4">${service.icon}</div>
+                        <p class="text-lg text-gray-600 mb-2">${service.name}</p>
+                        <p class="text-gray-500">${service.description || 'تواصل لمعرفة السعر'}</p>
+                        <input type="hidden" name="size" value="حسب الاتفاق" data-price="0">
+                    </div>
+                `;
+                orderData.size = 'حسب الاتفاق';
+                orderData.price = 0;
+            }
+        }
+
+        function handleSizeChange(e) {
+            orderData.size = e.target.value;
+            orderData.price = parseInt(e.target.dataset.price) || 0;
+        }
+
+        function updateSessionHours(change) {
+            const display = document.getElementById('hoursDisplay');
+            let hours = parseInt(display.textContent) + change;
+            if (hours < 1) hours = 1;
+            if (hours > 12) hours = 12;
+            display.textContent = hours;
+            
+            const config = window.siteConfig || loadSiteConfig();
+            const pricePerHour = config.services.session?.pricePerHour || 500;
+            
+            document.getElementById('sessionHours').value = hours + 'h';
+            document.getElementById('sessionHours').dataset.price = hours * pricePerHour;
+            
+            orderData.quantity = hours;
+            orderData.price = hours * pricePerHour;
+        }
+
+        function updatePrintingPrice() {
+            const config = window.siteConfig || loadSiteConfig();
+            const tiers = config.services.printing?.tiers || [
+                { min: 30, max: 49, pricePerCard: 6 },
+                { min: 50, max: 99, pricePerCard: 5.5 },
+                { min: 100, max: 9999, pricePerCard: 5 }
+            ];
+            
+            const count = parseInt(document.getElementById('cardCount').value) || 30;
+            document.getElementById('cardCountDisplay').textContent = count;
+            
+            let pricePerCard = 6;
+            for (const tier of tiers) {
+                if (count >= tier.min && count <= tier.max) {
+                    pricePerCard = tier.pricePerCard;
+                    break;
+                }
+            }
+            
+            const total = Math.round(count * pricePerCard);
+            document.getElementById('printingTotal').textContent = total;
+            document.getElementById('pricePerCard').textContent = pricePerCard;
+            
+            document.getElementById('printingSize').value = count;
+            document.getElementById('printingSize').dataset.price = total;
+            
+            orderData.size = count.toString();
+            orderData.price = total;
+        }
+
+        // Validation function
+        function validateStep(step) {
+            const config = window.siteConfig || loadSiteConfig();
+            
+            switch(step) {
+                case 1:
+                    if (!orderData.service) {
+                        showError('الرجاء اختيار الخدمة أولاً');
+                        return false;
+                    }
+                    return true;
+                    
+                case 2:
+                    if (!orderData.size) {
+                        showError('الرجاء اختيار المقاس');
+                        return false;
+                    }
+                    return true;
+                    
+                case 3:
+                    const name = document.getElementById('customerName').value.trim();
+                    const phone = document.getElementById('customerPhone').value.trim();
+                    const address = document.getElementById('customerAddress').value.trim();
+                    
+                    // Hide previous errors
+                    document.getElementById('nameError').classList.add('hidden');
+                    document.getElementById('phoneError').classList.add('hidden');
+                    document.getElementById('addressError').classList.add('hidden');
+                    
+                    // Validate name - at least 3 letters, Arabic or English
+                    if (!name) {
+                        document.getElementById('nameError').textContent = '❌ الرجاء كتابة الاسم (3 أحرف على الأقل)';
+                        document.getElementById('nameError').classList.remove('hidden');
+                        document.getElementById('customerName').focus();
+                        return false;
+                    }
+                    if (name.length < 3) {
+                        document.getElementById('nameError').textContent = '❌ الاسم قصير جداً، اكتب اسمك بالكامل';
+                        document.getElementById('nameError').classList.remove('hidden');
+                        document.getElementById('customerName').focus();
+                        return false;
+                    }
+                    if (!/^[a-zA-Z\u0600-\u06FF][a-zA-Z\u0600-\u06FF\s]{1,}$/.test(name)) {
+                        document.getElementById('nameError').textContent = '❌ الاسم يجب أن يكون أحرف فقط (عربي أو إنجليزي)';
+                        document.getElementById('nameError').classList.remove('hidden');
+                        document.getElementById('customerName').focus();
+                        return false;
+                    }
+                    
+                    // Validate phone
+                    if (!phone) {
+                        document.getElementById('phoneError').textContent = '❌ الرجاء إدخال رقم الموبايل';
+                        document.getElementById('phoneError').classList.remove('hidden');
+                        document.getElementById('customerPhone').focus();
+                        return false;
+                    }
+                    const cleanPhone = phone.replace(/[\s\-]/g, '');
+                    if (!/^01[0-9]{9}$/.test(cleanPhone)) {
+                        document.getElementById('phoneError').textContent = '❌ رقم الموبايل غير صحيح (مثال: 01012345678)';
+                        document.getElementById('phoneError').classList.remove('hidden');
+                        document.getElementById('customerPhone').focus();
+                        return false;
+                    }
+                    
+                    // Validate address - at least 5 characters
+                    if (!address) {
+                        document.getElementById('addressError').textContent = '❌ الرجاء كتابة العنوان';
+                        document.getElementById('addressError').classList.remove('hidden');
+                        document.getElementById('customerAddress').focus();
+                        return false;
+                    }
+                    if (address.length < 5) {
+                        document.getElementById('addressError').textContent = '❌ العنوان قصير، اكتبه بالتفصيل (5 أحرف على الأقل)';
+                        document.getElementById('addressError').classList.remove('hidden');
+                        document.getElementById('customerAddress').focus();
+                        return false;
+                    }
+                    
+                    orderData.customerName = name;
+                    orderData.customerPhone = cleanPhone;
+                    orderData.customerAddress = address;
+                    orderData.customerNotes = document.getElementById('customerNotes').value.trim();
+                    
+                    return true;
+                    
+                default:
+                    return true;
+            }
+        }
+
+        function showError(message) {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-red-500 text-white px-6 py-4 rounded-xl shadow-lg z-50';
+            errorDiv.innerHTML = `<p class="font-medium">⚠️ ${message}</p>`;
+            document.body.appendChild(errorDiv);
+            setTimeout(() => errorDiv.remove(), 3000);
+        }
+
+        function copyOrderNumber() {
+            const orderNum = document.getElementById('orderNumber').textContent.trim();
+            if (!orderNum) return;
+            
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(orderNum).then(() => showCopyFeedback()).catch(() => fallbackCopy(orderNum));
+            } else {
+                fallbackCopy(orderNum);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showCopyFeedback();
+            } catch (e) {}
+            document.body.removeChild(textarea);
+        }
+
+        function showCopyFeedback() {
+            const btn = document.getElementById('copyOrderBtn');
+            const text = document.getElementById('copyBtnText');
+            const originalText = text.textContent;
+            const originalClass = btn.className;
+            
+            btn.className = 'bg-green-500 text-white px-4 py-2 rounded-lg text-sm transition flex items-center gap-1';
+            text.textContent = '✓ تم النسخ';
+            
+            setTimeout(() => {
+                btn.className = originalClass;
+                text.textContent = originalText;
+            }, 2000);
+        }
+
+        function handleNext() {
+            if (!validateStep(currentStep)) return;
+            
+            if (currentStep === 3) {
+                updateSummary();
+            }
+            
+            showStep(currentStep + 1);
+        }
+
+        function handlePrev() {
+            showStep(currentStep - 1);
+        }
+
+        function showStep(step) {
+            document.querySelectorAll('.step').forEach(s => s.classList.add('hidden'));
+            const stepElement = document.getElementById('step' + step);
+            if (stepElement) stepElement.classList.remove('hidden');
+            
+            currentStep = step;
+            
+            const nextBtn = document.getElementById('nextBtn');
+            const prevBtn = document.getElementById('prevBtn');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            prevBtn.classList.toggle('hidden', step === 1);
+            
+            if (step === 4) {
+                nextBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+            }
+        }
+
+        function updateSummary() {
+            const config = window.siteConfig || loadSiteConfig();
+            const serviceName = config.services[orderData.service]?.name || orderData.service;
+            
+            let sizeText = orderData.size;
+            if (orderData.service === 'session') sizeText = orderData.quantity + ' ساعة';
+            if (orderData.service === 'printing') sizeText = orderData.size + ' كارت';
+            
+            document.getElementById('summaryService').textContent = serviceName;
+            document.getElementById('summarySize').textContent = sizeText;
+            document.getElementById('summaryName').textContent = orderData.customerName;
+            document.getElementById('summaryPhone').textContent = orderData.customerPhone;
+            document.getElementById('summaryTotal').textContent = orderData.price;
+            
+            const addressRow = document.getElementById('summaryAddressRow');
+            const addressSpan = document.getElementById('summaryAddress');
+            if (orderData.customerAddress) {
+                addressRow.classList.remove('hidden');
+                addressSpan.textContent = orderData.customerAddress;
+            } else {
+                addressRow.classList.add('hidden');
+            }
+        }
+
+        function handleSubmit(e) {
+            e.preventDefault();
+            
+            if (!validateStep(3)) {
+                showStep(3);
+                return;
+            }
+            
+            orderData.orderNumber = generateOrderNumber();
+            orderData.createdAt = new Date().toISOString();
+            orderData.status = 'pending';
+            
+            saveOrder(orderData);
+            
+            const whatsappLink = generateWhatsAppLink(orderData);
+            
+            document.getElementById('orderForm').classList.add('hidden');
+            document.getElementById('successMessage').classList.remove('hidden');
+            document.getElementById('orderNumber').textContent = orderData.orderNumber;
+            document.getElementById('successWhatsappLink').href = whatsappLink;
+            
+            window.open(whatsappLink, '_blank');
+        }
+
+        function generateOrderNumber() {
+            const date = new Date();
+            const prefix = 'MPH';
+            const dateStr = date.getFullYear().toString().slice(-2) + 
+                           (date.getMonth() + 1).toString().padStart(2, '0') + 
+                           date.getDate().toString().padStart(2, '0');
+            const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+            return `${prefix}${dateStr}${random}`;
+        }
+
+        function generateWhatsAppLink(order) {
+            const config = window.siteConfig || loadSiteConfig();
+            const serviceName = config.services[order.service]?.name || order.service;
+            
+            let sizeText = order.size;
+            if (order.service === 'session') sizeText = order.quantity + ' ساعة';
+            if (order.service === 'printing') sizeText = order.size + ' كارت';
+            
+            let message = `*✅ تم استلام طلبك!*\n\n`;
+            message += `━━━━━━━━━━━━━━━━\n`;
+            message += `📋 رقم الطلب: ${order.orderNumber}\n`;
+            message += `━━━━━━━━━━━━━━━━\n\n`;
+            message += `👤 الاسم: ${order.customerName}\n`;
+            message += `📞 الموبايل: ${order.customerPhone}\n`;
+            if (order.customerAddress) {
+                message += `📍 العنوان: ${order.customerAddress}\n`;
+            }
+            message += `\n`;
+            message += `*📸 تفاصيل الطلب:*\n`;
+            message += `${serviceName.icon || '📸'} الخدمة: ${serviceName}\n`;
+            message += `📐 المقاس: ${sizeText}\n`;
+            message += `💰 الإجمالي: ${order.price} ج.م\n`;
+            if (order.customerNotes) {
+                message += `\n📝 ملاحظات: ${order.customerNotes}`;
+            }
+            message += `\n\n━━━━━━━━━━━━━━━━\n`;
+            message += `🔔 استخدم رقم الطلب "${order.orderNumber}" لتتبع طلبك\n`;
+            message += `🌐 تتبع الطلب: ${window.location.origin}/track.html\n`;
+            
+            return `${WHATSAPP_API}/${config.whatsappNumber}?text=${encodeURIComponent(message)}`;
+        }
+
+        function saveOrder(order) {
+            let orders = JSON.parse(localStorage.getItem('darAlTasweerOrders') || '[]');
+            orders.push(order);
+            localStorage.setItem('darAlTasweerOrders', JSON.stringify(orders));
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم | Modern Photography Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#91002A',
+                        'primary-light': '#9A0A2D',
+                        ivory: '#F2F2F2',
+                        gold: '#D4AF37',
+                    },
+                    fontFamily: {
+                        tajawal: ['Tajawal', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { font-family: 'Tajawal', sans-serif; }
+        .hero-gradient {
+            background: linear-gradient(135deg, #91002A 0%, #9A0A2D 100%);
+        }
+        .tab-active {
+            background: #91002A;
+            color: white;
+        }
+        .refresh-animation {
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-ivory min-h-screen">
+    <!-- Check Auth -->
+    <script>
+        if (!sessionStorage.getItem('adminLoggedIn')) {
+            window.location.href = 'admin.html';
+        }
+    </script>
+
+    <!-- Header -->
+    <header class="hero-gradient text-white py-4 px-6 shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <img src="assets/logo.png" alt="Modern Photography Hub" class="h-12">
+                <div>
+                    <h1 class="text-xl font-bold">لوحة التحكم</h1>
+                    <p class="text-sm opacity-75">Modern Photography Hub</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <button onclick="refreshData()" id="refreshBtn" class="bg-white bg-opacity-20 px-4 py-2 rounded-lg hover:bg-opacity-30 transition flex items-center gap-2">
+                    <span id="refreshIcon">🔄</span>
+                    <span>تحديث</span>
+                </button>
+                <button onclick="saveAllChanges()" class="bg-green-500 px-4 py-2 rounded-lg hover:bg-green-600 transition">
+                    💾 حفظ
+                </button>
+                <button onclick="logout()" class="bg-red-500 px-4 py-2 rounded-lg hover:bg-red-600 transition">
+                    خروج
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Auto Refresh Indicator -->
+    <div class="bg-blue-500 text-white py-2 px-4 text-center text-sm" id="refreshStatus">
+        🔄 جاري التحديث التلقائي كل 30 ثانية... 
+        <span id="countdown">30</span>
+    </div>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-6">
+        
+        <!-- Tabs -->
+        <div class="flex flex-wrap gap-2 mb-6 bg-white p-2 rounded-xl shadow">
+            <button onclick="showTab('orders')" class="tab-btn tab-active px-5 py-2 rounded-lg transition" data-tab="orders">
+                📦 الطلبات
+            </button>
+            <button onclick="showTab('settings')" class="tab-btn px-5 py-2 rounded-lg transition hover:bg-gray-100" data-tab="settings">
+                ⚙️ الإعدادات
+            </button>
+            <button onclick="showTab('services')" class="tab-btn px-5 py-2 rounded-lg transition hover:bg-gray-100" data-tab="services">
+                📋 الخدمات
+            </button>
+            <button onclick="showTab('notifications')" class="tab-btn px-5 py-2 rounded-lg transition hover:bg-gray-100" data-tab="notifications">
+                📱 الإشعارات
+            </button>
+        </div>
+
+        <!-- Orders Tab -->
+        <div id="tab-orders" class="tab-content">
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                <div class="p-4 border-b flex flex-wrap gap-4 items-center justify-between bg-gray-50">
+                    <h2 class="text-xl font-bold text-primary">📦 إدارة الطلبات</h2>
+                    <div class="flex gap-2">
+                        <button onclick="exportOrders()" class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition text-sm">
+                            📥 تصدير
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Filters -->
+                <div class="p-4 border-b">
+                    <div class="flex flex-wrap gap-3">
+                        <select id="orderStatusFilter" onchange="loadOrders()" class="border-2 border-gray-200 rounded-lg p-2">
+                            <option value="all">كل الطلبات</option>
+                            <option value="pending">في الانتظار</option>
+                            <option value="paid">تم الدفع</option>
+                            <option value="processing">قيد التجهيز</option>
+                            <option value="ready">جاهز</option>
+                            <option value="delivered">تم التسليم</option>
+                        </select>
+                        <input type="text" id="orderSearch" onkeyup="loadOrders()" placeholder="بحث..." class="border-2 border-gray-200 rounded-lg p-2 flex-1">
+                    </div>
+                </div>
+                
+                <!-- Orders Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="hero-gradient text-white">
+                            <tr>
+                                <th class="py-3 px-3 text-right">رقم</th>
+                                <th class="py-3 px-3 text-right">العميل</th>
+                                <th class="py-3 px-3 text-right">الخدمة</th>
+                                <th class="py-3 px-3 text-right">الإجمالي</th>
+                                <th class="py-3 px-3 text-right">الحالة</th>
+                                <th class="py-3 px-3 text-right">التاريخ</th>
+                                <th class="py-3 px-3 text-center">إجراء</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersTableBody">
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div id="emptyOrders" class="hidden text-center py-12">
+                    <div class="text-6xl mb-4">📦</div>
+                    <p class="text-gray-500 text-xl">لا توجد طلبات</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="tab-settings" class="tab-content hidden">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-xl font-bold text-primary mb-6">⚙️ الإعدادات العامة</h2>
+                
+                <!-- Site Basic Info -->
+                <h3 class="text-lg font-bold text-gray-700 mb-3 pb-2 border-b">📌 المعلومات الأساسية</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">اسم المحل *</label>
+                        <input type="text" id="studioName" class="w-full border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">شعار المحل (Slogan)</label>
+                        <input type="text" id="studioTagline" placeholder="نحفظ لحظاتكم بأجمل صورة" class="w-full border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">رقم الواتساب *</label>
+                        <input type="text" id="whatsappNumber" placeholder="201009753705" class="w-full border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:outline-none" dir="ltr">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">رقم الموبايل (للعرض)</label>
+                        <input type="text" id="phone1" placeholder="01009753705" class="w-full border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:outline-none" dir="ltr">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">رقم الموبايل (ثاني)</label>
+                        <input type="text" id="phone2" placeholder="اختياري" class="w-full border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:outline-none" dir="ltr">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">الإيميل</label>
+                        <input type="email" id="email" placeholder="info@example.com" class="w-full border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:outline-none" dir="ltr">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-gray-700 font-medium mb-2">العنوان</label>
+                        <input type="text" id="contactAddress" placeholder="شارع الملك فهد، القاهرة" class="w-full border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- Social Media -->
+                <h3 class="text-lg font-bold text-gray-700 mb-3 pb-2 border-b">🌐 وسائل التواصل الاجتماعي</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">Facebook URL</label>
+                        <input type="url" id="facebookUrl" placeholder="https://facebook.com/..." class="w-full border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:outline-none" dir="ltr">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">Instagram URL</label>
+                        <input type="url" id="instagramUrl" placeholder="https://instagram.com/..." class="w-full border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:outline-none" dir="ltr">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">TikTok URL</label>
+                        <input type="url" id="tiktokUrl" placeholder="https://tiktok.com/@..." class="w-full border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:outline-none" dir="ltr">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">YouTube URL</label>
+                        <input type="url" id="youtubeUrl" placeholder="https://youtube.com/@..." class="w-full border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:outline-none" dir="ltr">
+                    </div>
+                </div>
+
+                <!-- Home Page Content -->
+                <h3 class="text-lg font-bold text-gray-700 mb-3 pb-2 border-b">🏠 الصفحة الرئيسية</h3>
+                <div class="grid grid-cols-1 gap-6 mb-6">
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">العنوان الرئيسي (Hero Title)</label>
+                        <input type="text" id="heroTitle" class="w-full border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">الوصف الرئيسي (Hero Description)</label>
+                        <textarea id="heroDescription" rows="2" class="w-full border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:outline-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">عنوان قسم "اطلب الآن"</label>
+                        <input type="text" id="ctaTitle" class="w-full border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">وصف قسم "اطلب الآن"</label>
+                        <textarea id="ctaDescription" rows="2" class="w-full border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:outline-none"></textarea>
+                    </div>
+                </div>
+
+                <!-- Colors -->
+                <h3 class="text-lg font-bold text-gray-700 mb-3 pb-2 border-b">🎨 ألوان الموقع</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">اللون الأساسي</label>
+                        <div class="flex gap-2">
+                            <input type="color" id="primaryColor" class="h-12 w-16 rounded border-2 border-gray-200 cursor-pointer">
+                            <input type="text" id="primaryColorText" class="flex-1 border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:outline-none" dir="ltr">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">اللون الثانوي</label>
+                        <div class="flex gap-2">
+                            <input type="color" id="secondaryColor" class="h-12 w-16 rounded border-2 border-gray-200 cursor-pointer">
+                            <input type="text" id="secondaryColorText" class="flex-1 border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:outline-none" dir="ltr">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">لون الخلفية</label>
+                        <div class="flex gap-2">
+                            <input type="color" id="bgColor" class="h-12 w-16 rounded border-2 border-gray-200 cursor-pointer">
+                            <input type="text" id="bgColorText" class="flex-1 border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:outline-none" dir="ltr">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">اللون المميز (Accent)</label>
+                        <div class="flex gap-2">
+                            <input type="color" id="accentColor" class="h-12 w-16 rounded border-2 border-gray-200 cursor-pointer">
+                            <input type="text" id="accentColorText" class="flex-1 border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:outline-none" dir="ltr">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Security -->
+                <h3 class="text-lg font-bold text-gray-700 mb-3 pb-2 border-b">🔐 الأمان وتسجيل الدخول</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">اسم المستخدم</label>
+                        <input type="text" id="adminUsername" placeholder="admin" class="w-full border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">كلمة المرور الجديدة</label>
+                        <input type="password" id="newPassword" placeholder="اتركها فارغة لعدم التغيير" class="w-full border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:outline-none">
+                        <p class="text-xs text-gray-500 mt-1">اتركها فارغة للحفاظ على كلمة المرور الحالية</p>
+                    </div>
+                </div>
+
+                <!-- Site Status -->
+                <h3 class="text-lg font-bold text-gray-700 mb-3 pb-2 border-b">⚡ حالة الموقع</h3>
+                <div class="bg-yellow-50 border-2 border-yellow-200 rounded-xl p-4 mb-6">
+                    <div class="flex items-center gap-3 mb-3">
+                        <input type="checkbox" id="maintenanceMode" class="w-6 h-6 cursor-pointer">
+                        <label for="maintenanceMode" class="font-bold text-yellow-700 cursor-pointer">تفعيل وضع الصيانة</label>
+                    </div>
+                    <p class="text-yellow-600 text-sm mb-3">عند التفعيل، يظهر الموقع رسالة "تحت الصيانة" للعملاء</p>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">رسالة الصيانة</label>
+                        <textarea id="maintenanceMessage" rows="2" placeholder="نقوم حالياً بتحديث الموقع..." class="w-full border-2 border-gray-200 rounded-lg p-2"></textarea>
+                    </div>
+                </div>
+
+                <!-- SEO -->
+                <h3 class="text-lg font-bold text-gray-700 mb-3 pb-2 border-b">🔍 SEO (تحسين محركات البحث)</h3>
+                <div class="grid grid-cols-1 gap-6 mb-6">
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">عنوان الموقع (Meta Title)</label>
+                        <input type="text" id="metaTitle" class="w-full border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">وصف الموقع (Meta Description)</label>
+                        <textarea id="metaDescription" rows="2" class="w-full border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:outline-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">الكلمات المفتاحية (Keywords)</label>
+                        <input type="text" id="metaKeywords" placeholder="مصور, طباعة, براويز" class="w-full border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- Analytics -->
+                <h3 class="text-lg font-bold text-gray-700 mb-3 pb-2 border-b">📊 Analytics وتتبع الزوار</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">Google Analytics ID</label>
+                        <input type="text" id="gaId" placeholder="G-XXXXXXXXXX" class="w-full border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:outline-none" dir="ltr">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">Facebook Pixel ID</label>
+                        <input type="text" id="fbPixelId" placeholder="1234567890" class="w-full border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:outline-none" dir="ltr">
+                    </div>
+                </div>
+
+                <!-- Custom Code -->
+                <h3 class="text-lg font-bold text-gray-700 mb-3 pb-2 border-b">💻 كود مخصص (متقدم)</h3>
+                <div class="grid grid-cols-1 gap-6 mb-6">
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">كود HTML في الـ Head</label>
+                        <textarea id="customHead" rows="3" placeholder="<meta name='...' />" class="w-full border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:outline-none font-mono text-sm" dir="ltr"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">كود HTML قبل &lt;/body&gt;</label>
+                        <textarea id="customBody" rows="3" placeholder="<script>...</script>" class="w-full border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:outline-none font-mono text-sm" dir="ltr"></textarea>
+                    </div>
+                </div>
+
+                <!-- Footer Text -->
+                <h3 class="text-lg font-bold text-gray-700 mb-3 pb-2 border-b">📝 نصوص الفوتر</h3>
+                <div class="grid grid-cols-1 gap-6 mb-6">
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">نص الفوتر</label>
+                        <input type="text" id="footerText" placeholder="نحفظ لحظاتكم بأجمل صورة" class="w-full border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">نص حقوق الطبع</label>
+                        <input type="text" id="copyrightText" placeholder="© 2025 جميع الحقوق محفوظة" class="w-full border-2 border-gray-200 rounded-xl p-3 focus:border-primary focus:outline-none">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Services Tab -->
+        <div id="tab-services" class="tab-content hidden">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-bold text-primary">📋 الخدمات والأسعار</h2>
+                    <button onclick="openNewServiceModal()" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary-light transition font-medium">
+                        ➕ إضافة خدمة جديدة
+                    </button>
+                </div>
+                <div id="servicesEditor" class="space-y-4">
+                    <!-- Will be filled by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- New Service Modal -->
+        <div id="newServiceModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
+                <div class="hero-gradient text-white p-4 rounded-t-2xl flex justify-between items-center sticky top-0 z-10">
+                    <h2 class="text-lg font-bold">➕ إضافة خدمة جديدة</h2>
+                    <button onclick="closeNewServiceModal()" class="text-white hover:text-gray-200 text-2xl">&times;</button>
+                </div>
+                <div class="p-4 space-y-3">
+                    <!-- Quick type buttons -->
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">نوع الخدمة *</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="setNewServiceType('sizes')" id="nsTypeSizes" class="ns-type-btn border-2 border-primary bg-primary/10 text-primary p-3 rounded-lg text-sm font-medium">
+                                📐 بمقاسات
+                            </button>
+                            <button type="button" onclick="setNewServiceType('fixed')" id="nsTypeFixed" class="ns-type-btn border-2 border-gray-200 p-3 rounded-lg text-sm font-medium hover:border-primary">
+                                💰 سعر ثابت
+                            </button>
+                            <button type="button" onclick="setNewServiceType('hourly')" id="nsTypeHourly" class="ns-type-btn border-2 border-gray-200 p-3 rounded-lg text-sm font-medium hover:border-primary">
+                                ⏰ بالساعة
+                            </button>
+                            <button type="button" onclick="setNewServiceType('tiers')" id="nsTypeTiers" class="ns-type-btn border-2 border-gray-200 p-3 rounded-lg text-sm font-medium hover:border-primary">
+                                📊 شرائح
+                            </button>
+                            <button type="button" onclick="setNewServiceType('custom')" id="nsTypeCustom" class="ns-type-btn border-2 border-gray-200 p-3 rounded-lg text-sm font-medium hover:border-primary col-span-2">
+                                💬 مخصصة (تواصل للسعر)
+                            </button>
+                        </div>
+                        <input type="hidden" id="newServiceType" value="sizes">
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-1">المعرف (English) *</label>
+                            <input type="text" id="newServiceKey" placeholder="canvas" class="w-full border-2 border-gray-200 rounded-lg p-2 focus:border-primary focus:outline-none" dir="ltr">
+                            <p class="text-xs text-gray-500 mt-1">بدون مسافات - مثال: canvas_print</p>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-1">الأيقونة (Emoji) *</label>
+                            <input type="text" id="newServiceIcon" placeholder="🎨" maxlength="2" class="w-full border-2 border-gray-200 rounded-lg p-2 focus:border-primary focus:outline-none text-2xl text-center">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-1">اسم الخدمة (عربي) *</label>
+                        <input type="text" id="newServiceName" placeholder="مثال: طباعة كانفاس" class="w-full border-2 border-gray-200 rounded-lg p-2 focus:border-primary focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-1">الوصف</label>
+                        <input type="text" id="newServiceDesc" placeholder="وصف مختصر للخدمة" class="w-full border-2 border-gray-200 rounded-lg p-2 focus:border-primary focus:outline-none">
+                    </div>
+
+                    <!-- Dynamic fields based on type -->
+                    <div id="nsFixedField" class="hidden bg-blue-50 border-2 border-blue-200 rounded-lg p-3">
+                        <label class="block text-gray-700 font-medium mb-1">السعر (ج.م) *</label>
+                        <input type="number" id="newServicePrice" placeholder="100" class="w-full border-2 border-gray-200 rounded-lg p-2 focus:border-primary focus:outline-none">
+                    </div>
+
+                    <div id="nsHourlyField" class="hidden bg-purple-50 border-2 border-purple-200 rounded-lg p-3">
+                        <label class="block text-gray-700 font-medium mb-1">السعر لكل ساعة (ج.م) *</label>
+                        <input type="number" id="newServicePricePerHour" placeholder="500" class="w-full border-2 border-gray-200 rounded-lg p-2 focus:border-primary focus:outline-none">
+                    </div>
+
+                    <!-- Sizes list -->
+                    <div id="nsSizesField" class="bg-green-50 border-2 border-green-200 rounded-lg p-3">
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="block text-gray-700 font-medium">المقاسات والأسعار *</label>
+                            <button type="button" onclick="addNsSizeRow()" class="text-sm bg-green-500 text-white px-3 py-1 rounded hover:bg-green-600">➕ إضافة</button>
+                        </div>
+                        <div id="nsSizesList" class="space-y-2">
+                            <!-- Will be filled by JS -->
+                        </div>
+                        <p class="text-xs text-gray-500 mt-2">أضف مقاس واحد أو أكثر. اضغط ➕ لإضافة المزيد.</p>
+                    </div>
+
+                    <!-- Tiers list -->
+                    <div id="nsTiersField" class="hidden bg-orange-50 border-2 border-orange-200 rounded-lg p-3">
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="block text-gray-700 font-medium">الشرائح السعرية *</label>
+                            <button type="button" onclick="addNsTierRow()" class="text-sm bg-orange-500 text-white px-3 py-1 rounded hover:bg-orange-600">➕ إضافة</button>
+                        </div>
+                        <div id="nsTiersList" class="space-y-2">
+                            <!-- Will be filled by JS -->
+                        </div>
+                        <p class="text-xs text-gray-500 mt-2">كل شريحة: من - إلى - سعر الكارت</p>
+                    </div>
+
+                    <div id="newServiceError" class="text-red-500 text-sm hidden bg-red-50 p-2 rounded"></div>
+                    <div class="flex gap-2 pt-2 sticky bottom-0 bg-white">
+                        <button onclick="createNewService()" class="flex-1 bg-green-500 text-white py-2 rounded-lg hover:bg-green-600 transition font-bold">
+                            ✅ إضافة الخدمة
+                        </button>
+                        <button onclick="closeNewServiceModal()" class="flex-1 bg-gray-200 text-gray-700 py-2 rounded-lg hover:bg-gray-300 transition">
+                            إلغاء
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notifications Tab -->
+        <div id="tab-notifications" class="tab-content hidden">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-xl font-bold text-primary mb-6">📱 إعدادات الإشعارات</h2>
+                
+                <div class="space-y-4">
+                    <div class="bg-green-50 border-2 border-green-200 rounded-xl p-4">
+                        <div class="flex items-center gap-3 mb-3">
+                            <input type="checkbox" id="whatsappNotify" class="w-6 h-6" onchange="saveNotificationSettings()">
+                            <label for="whatsappNotify" class="font-bold text-green-700">تفعيل إشعارات الواتساب</label>
+                        </div>
+                        <p class="text-green-600 text-sm">عند استلام طلب جديد، سيتم إرسال إشعار تلقائي على الواتساب</p>
+                    </div>
+                    
+                    <div class="bg-blue-50 border-2 border-blue-200 rounded-xl p-4">
+                        <div class="flex items-center gap-3 mb-3">
+                            <input type="checkbox" id="smsNotify" class="w-6 h-6" onchange="saveNotificationSettings()">
+                            <label for="smsNotify" class="font-bold text-blue-700">تفعيل إشعارات SMS</label>
+                        </div>
+                        <p class="text-blue-600 text-sm mb-3">عند استلام طلب جديد، سيتم إرسال رسالة SMS</p>
+                        <div>
+                            <label class="block text-gray-700 text-sm mb-2">رقم الهاتف لاستقبال الإشعارات:</label>
+                            <input type="text" id="notifyPhone" placeholder="01000000000" class="w-full border-2 border-gray-200 rounded-lg p-2" dir="ltr" onchange="saveNotificationSettings()">
+                        </div>
+                    </div>
+                    
+                    <div class="bg-yellow-50 border-2 border-yellow-200 rounded-xl p-4">
+                        <h3 class="font-bold text-yellow-700 mb-2">⚠️ ملاحظة مهمة</h3>
+                        <p class="text-yellow-600 text-sm">إرسال SMS يتطلب إعداد API مثل Twilio أو SMSMisr. تواصل مع الدعم الفني للتفعيل.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Order Details Modal -->
+    <div id="orderModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
+            <div class="hero-gradient text-white p-4 rounded-t-2xl flex justify-between items-center">
+                <h2 class="text-lg font-bold">تفاصيل الطلب</h2>
+                <button onclick="closeModal()" class="text-white hover:text-gray-200 text-2xl">&times;</button>
+            </div>
+            <div class="p-4" id="modalContent"></div>
+        </div>
+    </div>
+
+    <!-- Update Status Modal -->
+    <div id="statusModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full">
+            <div class="hero-gradient text-white p-4 rounded-t-2xl flex justify-between items-center">
+                <h2 class="text-lg font-bold">تحديث الحالة</h2>
+                <button onclick="closeStatusModal()" class="text-white hover:text-gray-200 text-2xl">&times;</button>
+            </div>
+            <div class="p-4">
+                <p class="mb-3 text-gray-600">رقم: <span id="statusOrderNumber" class="font-bold text-primary"></span></p>
+                <div class="space-y-2">
+                    <button onclick="updateStatus('pending')" class="w-full bg-yellow-100 text-yellow-800 py-2 rounded-lg hover:bg-yellow-200 transition text-right px-4">
+                        ⏳ انتظار
+                    </button>
+                    <button onclick="updateStatus('paid')" class="w-full bg-blue-100 text-blue-800 py-2 rounded-lg hover:bg-blue-200 transition text-right px-4">
+                        💳 تم الدفع
+                    </button>
+                    <button onclick="updateStatus('processing')" class="w-full bg-purple-100 text-purple-800 py-2 rounded-lg hover:bg-purple-200 transition text-right px-4">
+                        🔄 تجهيز
+                    </button>
+                    <button onclick="updateStatus('ready')" class="w-full bg-green-100 text-green-800 py-2 rounded-lg hover:bg-green-200 transition text-right px-4">
+                        ✅ جاهز
+                    </button>
+                    <button onclick="updateStatus('delivered')" class="w-full bg-gray-100 text-gray-800 py-2 rounded-lg hover:bg-gray-200 transition text-right px-4">
+                        🏠 تم التسليم
+                    </button>
+                </div>
+                <div class="mt-4">
+                    <label class="block text-gray-700 font-medium mb-2">ملاحظات</label>
+                    <textarea id="adminNotes" rows="2" class="w-full border-2 border-gray-200 rounded-lg p-2 focus:border-primary focus:outline-none" placeholder="أضف ملاحظات..."></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center">
+            <div class="text-6xl mb-4">⚠️</div>
+            <h2 class="text-xl font-bold text-red-600 mb-4">حذف الطلب</h2>
+            <p class="text-gray-600 mb-6">هل أنت متأكد من حذف هذا الطلب؟ لا يمكن التراجع.</p>
+            <div class="flex gap-3 justify-center">
+                <button onclick="closeDeleteModal()" class="bg-gray-200 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-300 transition">
+                    إلغاء
+                </button>
+                <button onclick="confirmDelete()" class="bg-red-500 text-white px-6 py-2 rounded-lg hover:bg-red-600 transition">
+                    حذف
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Toast -->
+    <div id="successToast" class="fixed bottom-4 left-4 bg-green-500 text-white px-6 py-3 rounded-xl shadow-lg hidden">
+        <p id="toastMessage">✅ تم بنجاح!</p>
+    </div>
+    <style>
+        @keyframes deleteFadeOut {
+            0% { opacity: 1; transform: translateX(0); }
+            100% { opacity: 0; transform: translateX(-30px); }
+        }
+        .deleting {
+            animation: deleteFadeOut 0.3s ease-out forwards;
+        }
+    </style>
+
+    <script src="js/config.js"></script>
+    <script src="js/admin-dashboard.js"></script>
+</body>
+</html>
